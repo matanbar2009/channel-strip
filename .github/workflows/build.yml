@@ -1,0 +1,17 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  mac:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64
+      - run: cmake --build build --config Release -j 4
+      - run: |
+          P=$(find build -name "*.component" -type d | head -1)
+          codesign --force --deep -s - "$P"
+          ditto -c -k --keepParent "$P" ChannelStrip-AU.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ChannelStrip-AU
+          path: ChannelStrip-AU.zip
